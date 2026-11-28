@@ -1,25 +1,30 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#171126">
-<title>HANDYHUB - Home Services</title>
+<title>HANDYHUB</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#100d19;color:white}
-header{padding:24px 18px;background:#1b1430;text-align:center}
+body{margin:0;font-family:Arial;background:#100d19;color:white}
+header{text-align:center;padding:25px;background:#1b1430}
 header h1{color:#c6a5ff;margin:0;font-size:30px}
-header p{color:#ddd;margin-bottom:0}
-.container{padding:18px;max-width:700px;margin:auto}
+.container{padding:18px;max-width:760px;margin:auto}
 h2{color:#d4baff}
 .services{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.service{background:#211a32;padding:18px 10px;border:1px solid #45345f;border-radius:13px;text-align:center}
+.service{background:#211a32;padding:18px 10px;border:1px solid #45345f;border-radius:13px;text-align:center;color:white;cursor:pointer}
 .service span{font-size:27px}
-.service h3{font-size:15px;margin:10px 0 0}
-form{background:#211a32;padding:18px;border-radius:14px;margin-top:20px}
+.service h3{font-size:15px}
+form,.panel{background:#211a32;padding:18px;border-radius:14px;margin-top:20px}
 input,select,textarea{width:100%;padding:13px;margin:8px 0;border:1px solid #51416c;border-radius:8px;background:#151020;color:white;font-size:15px}
-button{width:100%;padding:14px;border:0;border-radius:9px;background:#9b65ed;color:white;font-weight:bold;font-size:16px;margin-top:10px;cursor:pointer}
+button{padding:13px;border:0;border-radius:9px;background:#9b65ed;color:white;font-weight:bold;margin-top:10px;cursor:pointer}
+button:disabled{opacity:.5}
+.full{width:100%}
+.hidden{display:none}
+.muted{color:#bbb;font-size:13px}
+.booking-card{background:#151020;border:1px solid #51416c;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
 footer{text-align:center;padding:25px;color:#aaa}
 </style>
 </head>
@@ -29,52 +34,244 @@ footer{text-align:center;padding:25px;color:#aaa}
 <p>आपकी हर सर्विस, अब एक ही जगह!</p>
 </header>
 
-<div class="container">
+<main class="container">
 <h2>हमारी सेवाएँ</h2>
-<div class="services">
-<div class="service"><span>⚡</span><h3>इलेक्ट्रिशियन</h3></div>
-<div class="service"><span>🚰</span><h3>प्लम्बर</h3></div>
-<div class="service"><span>❄️</span><h3>AC रिपेयर</h3></div>
-<div class="service"><span>🪚</span><h3>कारपेंटर</h3></div>
-<div class="service"><span>🎨</span><h3>पेंटर</h3></div>
-<div class="service"><span>🧹</span><h3>होम क्लीनिंग</h3></div>
-<div class="service"><span>🚗</span><h3>कार मैकेनिक</h3></div>
-<div class="service"><span>🔧</span><h3>अन्य सर्विस</h3></div>
-</div>
+<div class="services" id="services"></div>
 
 <form id="booking">
 <h2>बुकिंग करें</h2>
+<p id="selectedLabel" class="muted">पहले अपनी सर्विस चुनें।</p>
 <input id="name" placeholder="आपका नाम" required>
 <input id="phone" type="tel" placeholder="मोबाइल नंबर" required>
-<select id="service" required>
-<option value="">सर्विस चुनें</option>
-<option>इलेक्ट्रिशियन</option>
-<option>प्लम्बर</option>
-<option>AC रिपेयर</option>
-<option>कारपेंटर</option>
-<option>पेंटर</option>
-<option>होम क्लीनिंग</option>
-<option>कार मैकेनिक</option>
-<option>अन्य सर्विस</option>
-</select>
+<input id="service" placeholder="चुनी हुई सर्विस" required readonly>
 <textarea id="address" placeholder="पूरा पता लिखें" required></textarea>
-<textarea id="details" placeholder="क्या काम करवाना है?"></textarea>
-<button type="submit">WhatsApp पर बुकिंग भेजें</button>
+<textarea id="details" placeholder="काम की जानकारी, तारीख और समय"></textarea>
+<button class="full" id="bookBtn" type="submit">बुकिंग सबमिट करें</button>
+<p id="bookingMessage" class="muted"></p>
 </form>
+
+<section class="panel">
+<h2>Admin Panel</h2>
+<div id="adminLogin">
+<input id="adminEmail" type="email" placeholder="Admin Gmail">
+<input id="adminPassword" type="password" placeholder="Password">
+<button class="full" id="loginBtn" type="button">Admin Login</button>
+<p id="loginMessage" class="muted"></p>
 </div>
+
+<div id="adminArea" class="hidden">
+<button id="logoutBtn" type="button">Logout</button>
+<h3>सभी बुकिंग</h3>
+<div id="bookingList"></div>
+<h3>नई सर्विस जोड़ें</h3>
+<input id="newServiceName" placeholder="नई सर्विस का नाम">
+<input id="newServiceIcon" placeholder="Icon जैसे 🧰">
+<button id="addServiceBtn" type="button">Add Service</button>
+<p id="adminMessage" class="muted"></p>
+</div>
+</section>
+</main>
 
 <footer>© 2026 HANDYHUB | Sikandra Rao</footer>
 
-<script>
-document.getElementById("booking").addEventListener("submit",function(e){
-e.preventDefault();
-const name=document.getElementById("name").value;
-const phone=document.getElementById("phone").value;
-const service=document.getElementById("service").value;
-const address=document.getElementById("address").value;
-const details=document.getElementById("details").value;
-const message=`HANDYHUB BOOKING\nनाम: ${name}\nमोबाइल: ${phone}\nसर्विस: ${service}\nपता: ${address}\nकाम: ${details}`;
-window.open("https://wa.me/918445967991?text="+encodeURIComponent(message),"_blank");
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,collection,addDoc,onSnapshot,query,orderBy,updateDoc,doc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyA5aqEZONP-mT2tVGfrRsXon9mGPJaWKlA",
+ authDomain:"handyhub-3a6b6.firebaseapp.com",
+ projectId:"handyhub-3a6b6",
+ storageBucket:"handyhub-3a6b6.firebasestorage.app",
+ messagingSenderId:"739585672154",
+ appId:"1:739585672154:web:10be9f7c14e6ede24236e3",
+ measurementId:"G-DLPQJ7V2J2"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+const defaultServices=[
+ ["⚡","इलेक्ट्रिशियन"],["🚰","प्लम्बर"],["❄️","AC रिपेयर"],
+ ["🪚","कारपेंटर"],["🎨","पेंटर"],["🧹","होम क्लीनिंग"],
+ ["🔧","कार मैकेनिक"],["🚗","Car Booking"],
+ ["🏍️","Bike Booking"],["📦","Packers & Movers"],
+ ["🪴","Gardener"],["🛡️","Pest Control"],
+ ["🧺","Laundry"],["🛋️","Sofa Cleaning"],
+ ["🧱","Mason / मिस्त्री"],["📸","Photographer"],
+ ["🎉","Event Decoration"],["👶","Babysitter"],
+ ["🐾","Pet Care"],["💻","Computer Repair"],
+ ["📱","Mobile Repair"],["🍳","Cook"],
+ ["🏠","Home Decoration"],["🔧","Other Service"]
+];
+
+let selectedService="";
+let unsubscribeBookings=null;
+const servicesEl=document.getElementById("services");
+
+function addServiceCard(icon,name){
+ const button=document.createElement("button");
+ button.type="button";
+ button.className="service";
+ const emoji=document.createElement("span");
+ emoji.textContent=icon||"🧰";
+ const title=document.createElement("h3");
+ title.textContent=name;
+ button.append(emoji,title);
+ button.addEventListener("click",()=>{
+  selectedService=name;
+  document.getElementById("service").value=name;
+  document.getElementById("selectedLabel").textContent="चुनी गई सर्विस: "+name;
+  document.getElementById("booking").scrollIntoView({behavior:"smooth"});
+ });
+ servicesEl.appendChild(button);
+}
+
+defaultServices.forEach(s=>addServiceCard(s[0],s[1]));
+
+onSnapshot(collection(db,"services"),snapshot=>{
+ snapshot.forEach(item=>{
+  const data=item.data();
+  if(data.name&&!document.getElementById("service-"+item.id)){
+   addServiceCard(data.icon||"🧰",data.name);
+   servicesEl.lastElementChild.id="service-"+item.id;
+  }
+ });
+});
+
+document.getElementById("booking").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const message=document.getElementById("bookingMessage");
+ const button=document.getElementById("bookBtn");
+ if(!selectedService){
+  message.textContent="पहले कोई सर्विस चुनें।";
+  return;
+ }
+ button.disabled=true;
+ message.textContent="बुकिंग सेव हो रही है...";
+ try{
+  await addDoc(collection(db,"bookings"),{
+   name:document.getElementById("name").value.trim(),
+   phone:document.getElementById("phone").value.trim(),
+   service:selectedService,
+   address:document.getElementById("address").value.trim(),
+   details:document.getElementById("details").value.trim(),
+   status:"pending",
+   createdAt:serverTimestamp()
+  });
+  message.textContent="आपकी बुकिंग सफलतापूर्वक दर्ज हो गई है!";
+  e.target.reset();
+  selectedService="";
+  document.getElementById("selectedLabel").textContent="पहले अपनी सर्विस चुनें।";
+ }catch(error){
+  console.error(error);
+  message.textContent="बुकिंग सेव नहीं हुई: "+error.message;
+ }finally{
+  button.disabled=false;
+ }
+});
+
+document.getElementById("loginBtn").addEventListener("click",async()=>{
+ const message=document.getElementById("loginMessage");
+ message.textContent="Login हो रहा है...";
+ try{
+  await signInWithEmailAndPassword(
+   auth,
+   document.getElementById("adminEmail").value.trim(),
+   document.getElementById("adminPassword").value
+  );
+ }catch(error){
+  message.textContent="Login नहीं हुआ: "+error.message;
+ }
+});
+
+onAuthStateChanged(auth,user=>{
+ const login=document.getElementById("adminLogin");
+ const area=document.getElementById("adminArea");
+ if(user){
+  login.classList.add("hidden");
+  area.classList.remove("hidden");
+  loadBookings();
+ }else{
+  login.classList.remove("hidden");
+  area.classList.add("hidden");
+  if(unsubscribeBookings){
+   unsubscribeBookings();
+   unsubscribeBookings=null;
+  }
+ }
+});
+
+function loadBookings(){
+ const list=document.getElementById("bookingList");
+ if(unsubscribeBookings)unsubscribeBookings();
+ const q=query(collection(db,"bookings"),orderBy("createdAt","desc"));
+ unsubscribeBookings=onSnapshot(q,snapshot=>{
+  list.replaceChildren();
+  if(snapshot.empty){
+   list.textContent="अभी कोई बुकिंग नहीं है।";
+   return;
+  }
+  snapshot.forEach(item=>{
+   const data=item.data();
+   const card=document.createElement("div");
+   card.className="booking-card";
+   const info=document.createElement("p");
+   info.textContent="नाम: "+data.name+" | मोबाइल: "+data.phone+
+    " | सर्विस: "+data.service+" | पता: "+data.address+
+    " | काम: "+(data.details||"");
+   card.appendChild(info);
+   const status=document.createElement("p");
+   status.textContent="Status: "+(data.status||"pending");
+   card.appendChild(status);
+   const select=document.createElement("select");
+   ["pending","accepted","rejected","completed"].forEach(value=>{
+    const option=document.createElement("option");
+    option.value=value;
+    option.textContent=value;
+    select.appendChild(option);
+   });
+   select.value=data.status||"pending";
+   card.appendChild(select);
+   const save=document.createElement("button");
+   save.type="button";
+   save.textContent="Update Status";
+   save.addEventListener("click",async()=>{
+    try{
+     await updateDoc(doc(db,"bookings",item.id),{status:select.value});
+     document.getElementById("adminMessage").textContent="Status अपडेट हो गया।";
+    }catch(error){
+     document.getElementById("adminMessage").textContent=error.message;
+    }
+   });
+   card.appendChild(save);
+   list.appendChild(card);
+  });
+ },error=>{
+  list.textContent="बुकिंग लोड नहीं हुई: "+error.message;
+ });
+}
+
+document.getElementById("logoutBtn").addEventListener("click",()=>signOut(auth));
+
+document.getElementById("addServiceBtn").addEventListener("click",async()=>{
+ const name=document.getElementById("newServiceName").value.trim();
+ const icon=document.getElementById("newServiceIcon").value.trim()||"🧰";
+ const message=document.getElementById("adminMessage");
+ if(!name){
+  message.textContent="सर्विस का नाम लिखें।";
+  return;
+ }
+ try{
+  await addDoc(collection(db,"services"),{name,icon});
+  document.getElementById("newServiceName").value="";
+  document.getElementById("newServiceIcon").value="";
+  message.textContent="नई सर्विस जोड़ दी गई।";
+ }catch(error){
+  message.textContent="सर्विस नहीं जुड़ी: "+error.message;
+ }
 });
 </script>
 </body>
